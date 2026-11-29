@@ -24,8 +24,20 @@ Read state immediately before each mutation. Replace `7` below with that respons
   "requestId": "comparison-unique-1",
   "expectedRevision": 7,
   "question": "Which version do you prefer for vocal clarity?",
-  "candidateOne": { "low": 0, "warmth": 0, "presence": 0, "clarity": 0, "air": 0 },
-  "candidateTwo": { "low": 0, "warmth": 0, "presence": 0, "clarity": 0.5, "air": 0 },
+  "candidateOne": {
+    "low": 0,
+    "warmth": 0,
+    "presence": 0,
+    "clarity": 0,
+    "air": 0
+  },
+  "candidateTwo": {
+    "low": 0,
+    "warmth": 0,
+    "presence": 0,
+    "clarity": 0.5,
+    "air": 0
+  },
   "agentRationale": "Compare the unchanged profile with a small clarity increase."
 }
 ```

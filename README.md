@@ -51,12 +51,12 @@ Load audio, then ask your agent:
 
 > Read tandem’s listening skill and current state. Stage a small blind comparison. Wait for me to listen and vote, then use my recorded preferred settings and notes to choose the next comparison. After at least two trials, propose a profile for me to review.
 
-| Tool | Purpose |
-| --- | --- |
-| `skill_calibrate_listening` | Read the workflow, EQ bands, limits, and human decisions |
-| `get_calibration_state` | Read the current revision, completed feedback, preferred settings, and available actions |
-| `stage_ab_trial` | Stage two distinct EQ candidates as a randomized comparison |
-| `stage_final_profile` | Propose a profile after at least two completed trials |
+| Tool                        | Purpose                                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| `skill_calibrate_listening` | Read the workflow, EQ bands, limits, and human decisions                                 |
+| `get_calibration_state`     | Read the current revision, completed feedback, preferred settings, and available actions |
+| `stage_ab_trial`            | Stage two distinct EQ candidates as a randomized comparison                              |
+| `stage_final_profile`       | Propose a profile after at least two completed trials                                    |
 
 Playback, listening, voting, approval, save, and export remain in the interface. There is no remote MCP server to connect. See [the WebMCP guide](WEBMCP.md) for inputs, recovery, and an example.
 

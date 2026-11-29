@@ -8,7 +8,10 @@ interface WebMCPTool {
 }
 
 interface ModelContext {
-  registerTool(tool: WebMCPTool, options?: { signal?: AbortSignal }): void | Promise<void>;
+  registerTool(
+    tool: WebMCPTool,
+    options?: { signal?: AbortSignal },
+  ): void | Promise<void>;
 }
 
 interface Document {

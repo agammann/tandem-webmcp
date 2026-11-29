@@ -33,16 +33,24 @@ function createDemoBuffer(context: AudioContext): AudioBuffer {
       const time = index / sampleRate;
       const chord = chords[Math.floor(time / 4) % chords.length];
       const beat = time % 0.5;
-      const kick = Math.sin(2 * Math.PI * (56 - beat * 30) * beat) * Math.exp(-beat * 16);
+      const kick =
+        Math.sin(2 * Math.PI * (56 - beat * 30) * beat) * Math.exp(-beat * 16);
       const hatPhase = time % 0.25;
       const hat = (random() * 2 - 1) * Math.exp(-hatPhase * 42);
       const pad = chord.reduce((sum, frequency, voice) => {
         const panPhase = channel === 0 ? voice * 0.17 : voice * 0.17 + 0.23;
-        return sum + Math.sin(2 * Math.PI * frequency * time + panPhase) / chord.length;
+        return (
+          sum +
+          Math.sin(2 * Math.PI * frequency * time + panPhase) / chord.length
+        );
       }, 0);
-      const melodyFrequency = [440, 493.88, 523.25, 392][Math.floor(time * 2) % 4];
-      const melody = Math.sin(2 * Math.PI * melodyFrequency * time + channel * 0.2) * 0.07;
-      data[index] = Math.tanh(pad * 0.28 + kick * 0.26 + hat * 0.025 + melody) * 0.68;
+      const melodyFrequency = [440, 493.88, 523.25, 392][
+        Math.floor(time * 2) % 4
+      ];
+      const melody =
+        Math.sin(2 * Math.PI * melodyFrequency * time + channel * 0.2) * 0.07;
+      data[index] =
+        Math.tanh(pad * 0.28 + kick * 0.26 + hat * 0.025 + melody) * 0.68;
     }
   }
   return buffer;
@@ -65,7 +73,11 @@ export function useAudioEngine() {
     const context = contextRef.current;
     if (!context) return;
     EQ_BANDS.forEach((band, index) => {
-      chain.filters[index].gain.setTargetAtTime(profile[band.key], context.currentTime, 0.02);
+      chain.filters[index].gain.setTargetAtTime(
+        profile[band.key],
+        context.currentTime,
+        0.02,
+      );
     });
   }, []);
 
@@ -97,7 +109,11 @@ export function useAudioEngine() {
       setChainProfile({ filters, headroomGain, outputGain }, FLAT_PROFILE);
       return { filters, headroomGain, outputGain };
     };
-    const chains = { A: createChain(), B: createChain(), Original: createChain() };
+    const chains = {
+      A: createChain(),
+      B: createChain(),
+      Original: createChain(),
+    };
     chains.A.outputGain.gain.value = 1;
     chains.B.outputGain.gain.value = 0;
     chains.Original.outputGain.gain.value = 0;
@@ -116,9 +132,15 @@ export function useAudioEngine() {
       sourceRef.current?.disconnect();
       for (const [name, chain] of Object.entries(chains)) {
         setChainProfile(chain, FLAT_PROFILE);
-        chain.headroomGain.gain.setValueAtTime(comparisonGain(FLAT_PROFILE), context.currentTime);
+        chain.headroomGain.gain.setValueAtTime(
+          comparisonGain(FLAT_PROFILE),
+          context.currentTime,
+        );
         chain.outputGain.gain.cancelScheduledValues(context.currentTime);
-        chain.outputGain.gain.setValueAtTime(name === 'A' ? 1 : 0, context.currentTime);
+        chain.outputGain.gain.setValueAtTime(
+          name === 'A' ? 1 : 0,
+          context.currentTime,
+        );
       }
       setSelectedOutput('A');
       const source = context.createBufferSource();
@@ -142,7 +164,11 @@ export function useAudioEngine() {
       const context = ensureContext();
       await attachBuffer(createDemoBuffer(context));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not create demo audio');
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : 'Could not create demo audio',
+      );
       throw caught;
     }
   }, [attachBuffer, ensureContext]);
@@ -150,19 +176,29 @@ export function useAudioEngine() {
   const loadFile = useCallback(
     async (file: File, expectedFingerprint?: string) => {
       try {
-        if (file.size > 50 * 1024 * 1024) throw new Error('Choose an audio file smaller than 50 MiB.');
+        if (file.size > 50 * 1024 * 1024)
+          throw new Error('Choose an audio file smaller than 50 MiB.');
         const bytes = await file.arrayBuffer();
-        const fingerprint = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (n) => n.toString(16).padStart(2, '0')).join('');
+        const fingerprint = Array.from(
+          new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+          (n) => n.toString(16).padStart(2, '0'),
+        ).join('');
         if (expectedFingerprint && fingerprint !== expectedFingerprint) {
-          throw new Error('This is a different file. Choose the original audio to resume, or start a new session.');
+          throw new Error(
+            'This is a different file. Choose the original audio to resume, or start a new session.',
+          );
         }
         const context = ensureContext();
         const decoded = await context.decodeAudioData(bytes);
-        if (decoded.duration > 600) throw new Error('Choose a clip no longer than 10 minutes.');
+        if (decoded.duration > 600)
+          throw new Error('Choose a clip no longer than 10 minutes.');
         await attachBuffer(decoded);
         return fingerprint;
       } catch (caught) {
-        const message = caught instanceof Error ? caught.message : 'This audio file could not be decoded';
+        const message =
+          caught instanceof Error
+            ? caught.message
+            : 'This audio file could not be decoded';
         setError(message);
         throw new Error(message);
       }
@@ -175,7 +211,9 @@ export function useAudioEngine() {
     await context.resume();
     setIsUnlocked(true);
     setIsPlaying(true);
-    setListenedOutputs((current) => current.includes(selectedOutput) ? current : [...current, selectedOutput]);
+    setListenedOutputs((current) =>
+      current.includes(selectedOutput) ? current : [...current, selectedOutput],
+    );
   }, [ensureContext, selectedOutput]);
 
   const togglePlayback = useCallback(async () => {
@@ -187,7 +225,11 @@ export function useAudioEngine() {
       await context.resume();
       setIsUnlocked(true);
       setIsPlaying(true);
-      setListenedOutputs((current) => current.includes(selectedOutput) ? current : [...current, selectedOutput]);
+      setListenedOutputs((current) =>
+        current.includes(selectedOutput)
+          ? current
+          : [...current, selectedOutput],
+      );
     }
   }, [ensureContext, selectedOutput]);
 
@@ -198,11 +240,17 @@ export function useAudioEngine() {
       if (!chains) return;
       (Object.keys(chains) as Output[]).forEach((name) => {
         const target = name === output ? 1 : 0;
-        chains[name].outputGain.gain.setTargetAtTime(target, context.currentTime, 0.025);
+        chains[name].outputGain.gain.setTargetAtTime(
+          target,
+          context.currentTime,
+          0.025,
+        );
       });
       setSelectedOutput(output);
       if (context.state === 'running') {
-        setListenedOutputs((current) => current.includes(output) ? current : [...current, output]);
+        setListenedOutputs((current) =>
+          current.includes(output) ? current : [...current, output],
+        );
       }
     },
     [ensureContext],
@@ -216,7 +264,12 @@ export function useAudioEngine() {
       setChainProfile(chains.B, profileB);
       setChainProfile(chains.Original, FLAT_PROFILE);
       const gain = comparisonGain(profileA, profileB, FLAT_PROFILE);
-      for (const chain of Object.values(chains)) chain.headroomGain.gain.setTargetAtTime(gain, contextRef.current!.currentTime, 0.025);
+      for (const chain of Object.values(chains))
+        chain.headroomGain.gain.setTargetAtTime(
+          gain,
+          contextRef.current!.currentTime,
+          0.025,
+        );
       setListenedOutputs([]);
       selectOutput('A');
     },
@@ -230,7 +283,12 @@ export function useAudioEngine() {
       setChainProfile(chains.A, profile);
       setChainProfile(chains.Original, FLAT_PROFILE);
       const gain = comparisonGain(profile, FLAT_PROFILE);
-      for (const chain of Object.values(chains)) chain.headroomGain.gain.setTargetAtTime(gain, contextRef.current!.currentTime, 0.025);
+      for (const chain of Object.values(chains))
+        chain.headroomGain.gain.setTargetAtTime(
+          gain,
+          contextRef.current!.currentTime,
+          0.025,
+        );
       setListenedOutputs([]);
       selectOutput('A');
     },
@@ -251,7 +309,9 @@ export function useAudioEngine() {
   }, []);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
     const draw = () => {
       const canvas = canvasRef.current;
       const analyser = analyserRef.current;
@@ -273,14 +333,20 @@ export function useAudioEngine() {
           values.forEach((value, index) => {
             const barHeight = Math.max(2 * ratio, (value / 255) * height * 0.9);
             ctx.globalAlpha = 0.3 + (value / 255) * 0.7;
-            ctx.fillRect(index * barWidth, (height - barHeight) / 2, Math.max(1, barWidth - ratio), barHeight);
+            ctx.fillRect(
+              index * barWidth,
+              (height - barHeight) / 2,
+              Math.max(1, barWidth - ratio),
+              barHeight,
+            );
           });
           ctx.globalAlpha = 1;
         }
       }
       animationRef.current = requestAnimationFrame(draw);
     };
-    if (!prefersReducedMotion) animationRef.current = requestAnimationFrame(draw);
+    if (!prefersReducedMotion)
+      animationRef.current = requestAnimationFrame(draw);
     return () => {
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
       try {
