@@ -41,12 +41,22 @@ test.beforeEach(async ({ page }) => { await page.goto('/'); await ready(page); }
 test('native discovery reads the four contracts without revealing a blind mapping or private audio', async ({ page, browser }) => {
   console.log(`Native WebMCP browser: ${browser.version()}`);
   expect(await page.evaluate(() => document.modelContext?.registerTool.toString())).toContain('[native code]');
-  const tools = await page.evaluate(async () => (await (document.modelContext as unknown as NativeContext).getTools()));
+  const tools = await page.evaluate(async () => {
+    const context = document.modelContext as unknown as NativeContext;
+    // Read native getters before Playwright serializes the tool objects.
+    return (await context.getTools()).map(tool => ({
+      name: tool.name,
+      title: tool.title,
+      inputSchema: tool.inputSchema,
+      readOnlyHint: tool.annotations.readOnlyHint,
+    }));
+  });
+  expect(tools.map(tool => tool.name).sort()).toEqual(names);
   for (const tool of tools) {
-    expect(tool.title.trim()).not.toBe('');
+    expect(tool.title).toMatch(/\S/);
     const schema = typeof tool.inputSchema === 'string' ? JSON.parse(tool.inputSchema) : tool.inputSchema;
     expect(schema.additionalProperties).toBe(false);
-    expect(tool.annotations.readOnlyHint).toBe(['get_calibration_state', 'skill_calibrate_listening'].includes(tool.name));
+    expect(tool.readOnlyHint).toBe(['get_calibration_state', 'skill_calibrate_listening'].includes(tool.name));
   }
   const before = await state(page);
   expect(await call(page, 'skill_calibrate_listening')).toMatchObject({ minimumTrials: 2, bands: Array(5).fill(expect.objectContaining({ stepDb: 0.5 })) });
