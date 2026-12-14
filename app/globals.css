@@ -282,6 +282,13 @@ h1 {
   color: var(--signal);
 }
 
+fieldset.setup-actions,
+fieldset.ab-switcher {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
 .transport {
   display: flex;
   align-items: center;

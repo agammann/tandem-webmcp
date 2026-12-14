@@ -206,15 +206,18 @@ export function useAudioEngine() {
     [attachBuffer, ensureContext],
   );
 
-  const unlock = useCallback(async () => {
-    const context = ensureContext();
-    await context.resume();
-    setIsUnlocked(true);
-    setIsPlaying(true);
-    setListenedOutputs((current) =>
-      current.includes(selectedOutput) ? current : [...current, selectedOutput],
-    );
-  }, [ensureContext, selectedOutput]);
+  const unlock = useCallback(
+    async (output: Output = selectedOutput) => {
+      const context = ensureContext();
+      await context.resume();
+      setIsUnlocked(true);
+      setIsPlaying(true);
+      setListenedOutputs((current) =>
+        current.includes(output) ? current : [...current, output],
+      );
+    },
+    [ensureContext, selectedOutput],
+  );
 
   const togglePlayback = useCallback(async () => {
     const context = ensureContext();
@@ -257,7 +260,7 @@ export function useAudioEngine() {
   );
 
   const applyProfiles = useCallback(
-    (profileA: EqProfile, profileB: EqProfile) => {
+    (profileA: EqProfile, profileB: EqProfile, first: Output = 'A') => {
       const chains = chainsRef.current;
       if (!chains) return;
       setChainProfile(chains.A, profileA);
@@ -271,7 +274,7 @@ export function useAudioEngine() {
           0.025,
         );
       setListenedOutputs([]);
-      selectOutput('A');
+      selectOutput(first);
     },
     [selectOutput, setChainProfile],
   );

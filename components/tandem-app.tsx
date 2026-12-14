@@ -15,6 +15,7 @@ import {
   Waves,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useAudioEngine } from '@/hooks/use-audio-engine';
 import { FLAT_PROFILE, profileSummary } from '@/lib/eq';
 import { usePersistenceStatus } from '@/lib/persistence';
@@ -157,6 +158,7 @@ export function TandemApp() {
     resetAudio,
     listenedOutputs,
   } = useAudioEngine();
+  const startingSide = useRef<'A' | 'B'>('A');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [mounted, setMounted] = useState(false);
   const [webmcpStatus, setWebmcpStatus] = useState<
@@ -205,7 +207,10 @@ export function TandemApp() {
   );
 
   useEffect(() => {
-    if (store.audioReady && activeA && activeB) applyProfiles(activeA, activeB);
+    if (store.audioReady && activeA && activeB) {
+      applyProfiles(activeA, activeB, startingSide.current);
+      startingSide.current = 'A';
+    }
   }, [store.audioReady, activeA, activeB, applyProfiles]);
 
   useEffect(() => {
@@ -216,9 +221,17 @@ export function TandemApp() {
   const prepareDemo = useCallback(async () => {
     setLoadingAudio(true);
     try {
+      const resuming = useTandemStore.getState().status !== 'setup';
       await loadDemo();
       useTandemStore.getState().markAudioReady('tandem demo loop');
-      setNotice('Demo loop loaded. Press Play when you are ready to listen.');
+      const current = useTandemStore.getState();
+      setNotice(
+        !resuming
+          ? 'Demo loaded. Play A or Play B to start a guided comparison.'
+          : current.activeTrial
+            ? 'Demo resumed. Play both sides again before recording feedback.'
+            : `Demo resumed. ${STATUS_LABELS[current.status]}.`,
+      );
     } catch {
       /* The audio engine displays the error and keeps the session. */
     } finally {
@@ -265,6 +278,18 @@ export function TandemApp() {
         : (result.error ?? 'Could not stage trial.'),
     );
   }, []);
+
+  function playSide(side: 'A' | 'B') {
+    if (!store.activeTrial) {
+      // Apply the guided profiles before selecting a side or resuming audio.
+      startingSide.current = side;
+      flushSync(stageManualTrial);
+      startingSide.current = 'A';
+      if (!useTandemStore.getState().activeTrial) return;
+    }
+    selectOutput(side);
+    if (!isPlaying) void unlock(side);
+  }
 
   const submitFeedback = useCallback(() => {
     if (
@@ -356,6 +381,8 @@ export function TandemApp() {
   const finalProposal =
     store.status === 'final_staged' ? store.stagedFinalProfile : null;
   const restoring = !store.audioReady && store.status !== 'setup';
+  const restoringDemo =
+    restoring && store.audioSourceLabel === 'tandem demo loop';
   const comparedTrial =
     store.audioReady &&
     listenedOutputs.includes('A') &&
@@ -412,7 +439,11 @@ export function TandemApp() {
         <div className="session-readout" aria-label="Session status">
           <span>session {store.sessionId.slice(-8)}</span>
           <span>revision {store.revision}</span>
-          <span>{STATUS_LABELS[store.status]}</span>
+          <span>
+            {restoringDemo
+              ? 'Demo saved · audio not loaded'
+              : STATUS_LABELS[store.status]}
+          </span>
         </div>
       </section>
 
@@ -425,10 +456,12 @@ export function TandemApp() {
           <div>
             <p className="step-label">listening workspace</p>
             <h2>
-              {store.activeTrial?.question ??
-                (finalProposal
-                  ? 'Compare the proposal with the original'
-                  : STATUS_LABELS[store.status])}
+              {restoringDemo && store.status === 'audio_ready'
+                ? 'Reload your demo'
+                : (store.activeTrial?.question ??
+                  (finalProposal
+                    ? 'Compare the proposal with the original'
+                    : STATUS_LABELS[store.status]))}
             </h2>
           </div>
           <span className="source-label">{store.audioSourceLabel}</span>
@@ -562,13 +595,15 @@ export function TandemApp() {
                     : 'Start a listening session'}
                 </h3>
                 <p>
-                  {restoring
-                    ? 'Your trials and preferences are saved. Reload the same audio to continue; audio itself is never stored. To use another track, choose New session.'
-                    : 'Use the built-in demo or a local audio clip (up to 50 MiB and 10 minutes). Audio stays in this browser.'}
+                  {restoringDemo
+                    ? 'Your demo session is saved. Reload the demo to restore the audio. Playback stays paused until you press Play.'
+                    : restoring
+                      ? 'Your trials and preferences are saved. Reload the same audio to continue; audio itself is never stored. To use another track, choose New session.'
+                      : 'Use the built-in demo or a local audio clip (up to 50 MiB and 10 minutes). Audio stays in this browser.'}
                 </p>
               </div>
             </div>
-            <div className="setup-actions">
+            <fieldset className="setup-actions" aria-label="Start listening">
               {(!restoring ||
                 store.audioSourceLabel === 'tandem demo loop') && (
                 <button
@@ -583,6 +618,16 @@ export function TandemApp() {
                       ? 'Reload demo audio'
                       : 'Load demo audio'}
                 </button>
+              )}
+              {!restoring && (
+                <>
+                  <button className="secondary-action" disabled>
+                    Play A
+                  </button>
+                  <button className="secondary-action" disabled>
+                    Play B
+                  </button>
+                </>
               )}
               {(!restoring || store.audioSourceLabel === 'local audio') && (
                 <button
@@ -611,7 +656,7 @@ export function TandemApp() {
                   event.target.value = '';
                 }}
               />
-            </div>
+            </fieldset>
           </div>
         )}
 
@@ -635,28 +680,29 @@ export function TandemApp() {
                 {isPlaying ? 'Pause' : 'Play'}
               </button>
             )}
-            {store.activeTrial && (
-              <div
+            {(store.activeTrial || store.status === 'audio_ready') && (
+              <fieldset
                 className="ab-switcher"
-                aria-label="Switch between synchronized blind versions"
+                aria-label="Play a blind comparison"
               >
-                <button
-                  className={selectedOutput === 'A' ? 'selected' : ''}
-                  onClick={() => selectOutput('A')}
-                  type="button"
-                  aria-pressed={selectedOutput === 'A'}
-                >
-                  A
-                </button>
-                <button
-                  className={selectedOutput === 'B' ? 'selected' : ''}
-                  onClick={() => selectOutput('B')}
-                  type="button"
-                  aria-pressed={selectedOutput === 'B'}
-                >
-                  B
-                </button>
-              </div>
+                {(['A', 'B'] as const).map((side) => (
+                  <button
+                    key={side}
+                    className={
+                      store.activeTrial && selectedOutput === side
+                        ? 'selected'
+                        : ''
+                    }
+                    onClick={() => playSide(side)}
+                    type="button"
+                    aria-pressed={
+                      !!store.activeTrial && selectedOutput === side
+                    }
+                  >
+                    Play {side}
+                  </button>
+                ))}
+              </fieldset>
             )}
             {(finalProposal || store.status === 'approved') && (
               <div
@@ -682,7 +728,9 @@ export function TandemApp() {
               </div>
             )}
             <span className="transport-note">
-              Start at a comfortable volume · synchronized playback
+              {store.activeTrial && !isPlaying
+                ? 'Paused · Play A and Play B to compare at a comfortable volume'
+                : 'Start at a comfortable volume · synchronized playback'}
             </span>
           </div>
         )}
@@ -1051,7 +1099,9 @@ export function TandemApp() {
         a calibrated hearing test; EQ can still change perceived loudness.
       </p>
       <output className="session-notice" aria-live="polite" aria-atomic="true">
-        {notice}
+        {restoringDemo
+          ? 'Saved demo session. Reload demo audio to continue.'
+          : notice}
       </output>
     </main>
   );

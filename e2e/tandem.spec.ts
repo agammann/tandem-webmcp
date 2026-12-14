@@ -81,8 +81,8 @@ async function listenAndVote(page: Page, choice = 'Prefer A') {
   ).toBeDisabled();
   const play = page.getByRole('button', { name: 'Play audio', exact: true });
   if (await play.isVisible()) await play.click();
-  await page.getByRole('button', { name: 'A', exact: true }).click();
-  await page.getByRole('button', { name: 'B', exact: true }).click();
+  await page.getByRole('button', { name: 'Play A', exact: true }).click();
+  await page.getByRole('button', { name: 'Play B', exact: true }).click();
   expect(await page.evaluate(() => window.__audioContexts.at(-1)?.state)).toBe(
     'running',
   );
@@ -234,6 +234,7 @@ test('reload preserves a pending trial and reapplies its real audio filters', as
   );
   await page.reload();
   await expect(page.getByText('Resume your saved session')).toBeVisible();
+  await expect(page.getByText('Demo saved · audio not loaded')).toBeVisible();
   const waiting = await page.evaluate(async () =>
     window.__tandemTestTools.get_calibration_state.execute({}),
   );
@@ -242,6 +243,9 @@ test('reload preserves a pending trial and reapplies its real audio filters', as
     suggestedNextTool: null,
   });
   await page.getByRole('button', { name: 'Reload demo audio' }).click();
+  await expect(page.locator('.session-notice')).toContainText('Demo resumed');
+  await expect(page.locator('.transport-note')).toContainText('Paused');
+  expect(await page.evaluate(() => window.__audioContexts.at(-1)?.state)).toBe('suspended');
   await page.getByRole('button', { name: 'Play audio', exact: true }).click();
   const expectedA =
     saved.activeTrial.mapping.A === 'one'
@@ -262,7 +266,7 @@ test('reload preserves a pending trial and reapplies its real audio filters', as
   );
   expect(restored.sessionId).toBe(saved.sessionId);
   expect(restored.activeTrial).toEqual(saved.activeTrial);
-  await page.getByRole('button', { name: 'B', exact: true }).click();
+  await page.getByRole('button', { name: 'Play B', exact: true }).click();
   await page
     .getByRole('button', { name: 'No preference', exact: true })
     .click();
@@ -332,7 +336,7 @@ test('EQ changes the measured output of the same decoded looping clip', async ({
     .toBeGreaterThan(5.99);
   await expect.poll(rms).toBeGreaterThan(0.01);
   const measuredA = await rms();
-  await page.getByRole('button', { name: 'B', exact: true }).click();
+  await page.getByRole('button', { name: 'Play B', exact: true }).click();
   const gainA = await page.evaluate(() => window.__filters[1].gain.value);
   if (gainA > 0) await expect.poll(rms).toBeLessThan(measuredA / 2.5);
   else await expect.poll(rms).toBeGreaterThan(measuredA * 2.5);
@@ -438,4 +442,38 @@ test('mobile layout completes manual controls after WebMCP registration failure'
     path: info.outputPath('mobile-review.png'),
     fullPage: true,
   });
+});
+
+test('first run starts directly from the demo', async ({ page }) => {
+  await configureBrowser(page);
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Play A', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Load demo audio' }).press('Enter');
+  await page.getByRole('button', { name: 'Play A', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await page.getByRole('button', { name: 'Prefer A' }).click();
+  const feedback = page.getByRole('button', { name: 'Record my feedback' });
+  await expect(feedback).toBeDisabled();
+  await page.getByRole('button', { name: 'Play B' }).click();
+  await expect(feedback).toBeEnabled();
+});
+
+test('first run plays either side directly and requires both', async ({
+  page,
+}) => {
+  await configureBrowser(page);
+  await loadDemo(page);
+  await page.getByRole('button', { name: 'Play audio', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await page.getByRole('button', { name: 'Play B' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await page.getByRole('button', { name: 'Prefer B' }).click();
+  const feedback = page.getByRole('button', { name: 'Record my feedback' });
+  await expect(feedback).toBeDisabled();
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page
+    .getByRole('button', { name: 'Play A', exact: true })
+    .press('Space');
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect(feedback).toBeEnabled();
 });

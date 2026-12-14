@@ -98,8 +98,8 @@ async function testVote(page: Page) {
   await expect(
     page.getByRole('button', { name: 'Pause', exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'A', exact: true }).click();
-  await page.getByRole('button', { name: 'B', exact: true }).click();
+  await page.getByRole('button', { name: 'Play A', exact: true }).click();
+  await page.getByRole('button', { name: 'Play B', exact: true }).click();
   await page
     .getByLabel('Optional note')
     .fill('Scripted test input, not subjective listening feedback.');

@@ -11,7 +11,7 @@ tandem is a browser listening tool. It plays one audio source through two synchr
 ## Try it
 
 1. Open the app and choose **Load demo audio** or **Choose local file**. Use headphones or speakers at a comfortable volume.
-2. Choose **Try a guided comparison**, then **Play audio**. Switch between **A** and **B** while listening.
+2. Choose **Play A** or **Play B** to start a guided comparison. Switch between them while listening.
 3. Select **Prefer A**, **Prefer B**, or **No preference**. Add optional tags or a note, then choose **Record my feedback**. Both versions must have been played before the button becomes available.
 4. Complete another comparison. Choose **Review a suggested profile**, then compare **Proposal** with **Original**.
 5. Approve the profile if you prefer it, or reject it and keep testing. **Save approved profile** marks it saved in this browser. **Export session JSON** downloads the settings and feedback for your records.
