@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Start a guided comparison with Play A or Play B and honor the selected side. Explain how to reload a saved demo while keeping playback paused.
+
 ## 1.0.3
 
 - Clarify the privacy contract: exports omit the internal `processedRequestIds` retry ledger, while individual completed-trial and final-proposal `requestId` values remain as provenance. Review those identifiers and notes before sharing.
