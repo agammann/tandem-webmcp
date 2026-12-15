@@ -122,14 +122,33 @@ export function useAudioEngine() {
     return context;
   }, [setChainProfile]);
 
+  const replaceSource = useCallback((buffer: AudioBuffer) => {
+    const context = contextRef.current;
+    const chains = chainsRef.current;
+    if (!context || !chains) return;
+    sourceRef.current?.stop();
+    sourceRef.current?.disconnect();
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(chains.A.filters[0]);
+    source.connect(chains.B.filters[0]);
+    source.connect(chains.Original.filters[0]);
+    source.start(0);
+    sourceRef.current = source;
+  }, []);
+
+  const restartPlayback = useCallback(() => {
+    const buffer = sourceRef.current?.buffer;
+    if (buffer) replaceSource(buffer);
+  }, [replaceSource]);
+
   const attachBuffer = useCallback(
     async (buffer: AudioBuffer) => {
       const context = ensureContext();
       const chains = chainsRef.current;
       if (!chains) return;
       await context.suspend();
-      sourceRef.current?.stop();
-      sourceRef.current?.disconnect();
       for (const [name, chain] of Object.entries(chains)) {
         setChainProfile(chain, FLAT_PROFILE);
         chain.headroomGain.gain.setValueAtTime(
@@ -143,20 +162,13 @@ export function useAudioEngine() {
         );
       }
       setSelectedOutput('A');
-      const source = context.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-      source.connect(chains.A.filters[0]);
-      source.connect(chains.B.filters[0]);
-      source.connect(chains.Original.filters[0]);
-      source.start(0);
-      sourceRef.current = source;
+      replaceSource(buffer);
       setError(null);
       setIsPlaying(false);
       setIsUnlocked(false);
       setListenedOutputs([]);
     },
-    [ensureContext, setChainProfile],
+    [ensureContext, replaceSource, setChainProfile],
   );
 
   const loadDemo = useCallback(async () => {
@@ -378,6 +390,7 @@ export function useAudioEngine() {
     loadFile,
     unlock,
     togglePlayback,
+    restartPlayback,
     selectOutput,
     applyProfiles,
     applyFinalProfile,

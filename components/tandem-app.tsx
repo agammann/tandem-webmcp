@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
+  SkipBack,
   Upload,
   Waves,
 } from 'lucide-react';
@@ -152,6 +153,7 @@ export function TandemApp() {
     loadFile,
     unlock,
     togglePlayback,
+    restartPlayback,
     selectOutput,
     applyProfiles,
     applyFinalProfile,
@@ -375,6 +377,7 @@ export function TandemApp() {
   if (!mounted)
     return <main className="studio-loading">Preparing tandem…</main>;
 
+  const showBlindControls = store.activeTrial || store.status === 'audio_ready';
   const canStageTrial =
     store.audioReady &&
     ['audio_ready', 'feedback_recorded', 'review_ready'].includes(store.status);
@@ -707,7 +710,7 @@ export function TandemApp() {
                 {isPlaying ? 'Pause' : 'Play'}
               </button>
             )}
-            {(store.activeTrial || store.status === 'audio_ready') && (
+            {showBlindControls && (
               <fieldset
                 className="ab-switcher"
                 aria-label="Play a blind comparison"
@@ -731,6 +734,20 @@ export function TandemApp() {
                   </button>
                 ))}
               </fieldset>
+            )}
+            {showBlindControls && (
+              <button
+                className="transport-button"
+                type="button"
+                onClick={() => {
+                  restartPlayback();
+                  setNotice(
+                    'Audio rewound. Your session and feedback are unchanged.',
+                  );
+                }}
+              >
+                <SkipBack size={19} aria-hidden="true" /> Restart audio
+              </button>
             )}
             {(finalProposal || store.status === 'approved') && (
               <div
