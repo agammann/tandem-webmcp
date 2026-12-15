@@ -768,6 +768,7 @@ footer a {
 .product-note {
   max-width: 1000px;
 }
+.demo-guide,
 .session-notice {
   display: block;
   max-width: 1220px;

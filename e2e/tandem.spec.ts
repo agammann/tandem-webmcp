@@ -448,14 +448,23 @@ test('first run starts directly from the demo', async ({ page }) => {
   await configureBrowser(page);
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Play A', exact: true })).toBeDisabled();
+  const guide = page.locator('#demo-guide');
+  await expect(guide).toBeEmpty();
   await page.getByRole('button', { name: 'Load demo audio' }).press('Enter');
+  await expect(guide).toContainText('Demo audio ready. Choose Play A or Play B');
+  await expect(guide).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Play A', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect(guide).toContainText('Now choose Play B');
   await page.getByRole('button', { name: 'Prefer A' }).click();
   const feedback = page.getByRole('button', { name: 'Record my feedback' });
   await expect(feedback).toBeDisabled();
   await page.getByRole('button', { name: 'Play B' }).click();
   await expect(feedback).toBeEnabled();
+  await expect(guide).toContainText('Record my feedback');
+  await feedback.click();
+  await expect(guide).toBeEmpty();
 });
 
 test('first run plays either side directly and requires both', async ({
@@ -466,6 +475,7 @@ test('first run plays either side directly and requires both', async ({
   await page.getByRole('button', { name: 'Play audio', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   await page.getByRole('button', { name: 'Play B' }).press('Enter');
+  await expect(page.locator('#demo-guide')).toContainText('Now choose Play A');
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   await page.getByRole('button', { name: 'Prefer B' }).click();
   const feedback = page.getByRole('button', { name: 'Record my feedback' });

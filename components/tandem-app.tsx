@@ -227,9 +227,9 @@ export function TandemApp() {
       const current = useTandemStore.getState();
       setNotice(
         !resuming
-          ? 'Demo loaded. Play A or Play B to start a guided comparison.'
+          ? ''
           : current.activeTrial
-            ? 'Demo resumed. Play both sides again before recording feedback.'
+            ? 'Demo resumed.'
             : `Demo resumed. ${STATUS_LABELS[current.status]}.`,
       );
     } catch {
@@ -387,6 +387,24 @@ export function TandemApp() {
     store.audioReady &&
     listenedOutputs.includes('A') &&
     listenedOutputs.includes('B');
+  let demoGuide = '';
+  if (store.audioReady && store.audioSourceLabel === 'tandem demo loop') {
+    if (store.status === 'audio_ready') {
+      demoGuide = 'Demo audio ready. Choose Play A or Play B to start a blind comparison.';
+    } else if (store.activeTrial) {
+      if (comparedTrial) {
+        demoGuide = selectedVote
+          ? 'Both sides played. Select Record my feedback to save your choice.'
+          : 'Both sides played. Choose Prefer A, Prefer B or No preference.';
+      } else if (listenedOutputs.includes('A')) {
+        demoGuide = 'Now choose Play B to compare with A.';
+      } else if (listenedOutputs.includes('B')) {
+        demoGuide = 'Now choose Play A to compare with B.';
+      } else {
+        demoGuide = 'Demo audio ready. Choose Play A and Play B to compare both sides.';
+      }
+    }
+  }
   const comparedFinal =
     store.audioReady &&
     listenedOutputs.includes('A') &&
@@ -660,6 +678,15 @@ export function TandemApp() {
           </div>
         )}
 
+        <output
+          id="demo-guide"
+          className={demoGuide ? 'demo-guide' : 'visually-hidden'}
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {demoGuide}
+        </output>
+
         {store.audioReady && (
           <div className="transport" aria-label="Audio controls">
             {!isUnlocked ? (
@@ -684,6 +711,7 @@ export function TandemApp() {
               <fieldset
                 className="ab-switcher"
                 aria-label="Play a blind comparison"
+                aria-describedby={demoGuide ? 'demo-guide' : undefined}
               >
                 {(['A', 'B'] as const).map((side) => (
                   <button
@@ -1098,7 +1126,11 @@ export function TandemApp() {
         feedback, not processed audio. This is a listening preference tool, not
         a calibrated hearing test; EQ can still change perceived loudness.
       </p>
-      <output className="session-notice" aria-live="polite" aria-atomic="true">
+      <output
+        className={notice || restoringDemo ? 'session-notice' : 'visually-hidden'}
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {restoringDemo
           ? 'Saved demo session. Reload demo audio to continue.'
           : notice}
