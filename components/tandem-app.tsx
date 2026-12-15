@@ -617,7 +617,7 @@ export function TandemApp() {
                     ? 'Your demo session is saved. Reload the demo to restore the audio. Playback stays paused until you press Play.'
                     : restoring
                       ? 'Your trials and preferences are saved. Reload the same audio to continue; audio itself is never stored. To use another track, choose New session.'
-                      : 'Use the built-in demo or a local audio clip (up to 50 MiB and 10 minutes). Audio stays in this browser.'}
+                      : 'Use the built-in demo or a local audio clip (up to 50 MiB and 10 minutes). Audio stays in this browser and isn’t saved. After a page reload, load the demo again or choose the same local file to continue.'}
                 </p>
               </div>
             </div>
