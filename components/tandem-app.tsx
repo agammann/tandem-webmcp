@@ -806,6 +806,12 @@ export function TandemApp() {
                 </button>
               ))}
             </fieldset>
+            <p className="listening-hint">
+              <output aria-live="polite">
+                {selectedVote === 'no_preference' &&
+                  'In guided comparisons, this counts as a flat EQ vote (0 dB) and can pull your suggested settings closer to zero.'}
+              </output>
+            </p>
             <div className="tag-grid" aria-label="Feedback tags">
               {FEEDBACK_TAGS.map((tag) => (
                 <label key={tag}>

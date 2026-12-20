@@ -444,6 +444,25 @@ test('mobile layout completes manual controls after WebMCP registration failure'
   });
 });
 
+test('explains a flat EQ vote only while No preference is selected', async ({
+  page,
+}) => {
+  await configureBrowser(page);
+  await loadDemo(page);
+  await page.getByRole('button', { name: 'Play A', exact: true }).click();
+  await page.getByRole('button', { name: 'Play B', exact: true }).click();
+  const hint = page
+    .getByRole('status')
+    .filter({ hasText: 'flat EQ vote (0 dB)' });
+  await expect(hint).toBeHidden();
+  for (const choice of ['Prefer A', 'Prefer B']) {
+    await page.getByRole('button', { name: 'No preference' }).click();
+    await expect(hint).toBeVisible();
+    await page.getByRole('button', { name: choice }).click();
+    await expect(hint).toBeHidden();
+  }
+});
+
 test('first run starts directly from the demo', async ({ page }) => {
   await configureBrowser(page);
   await page.goto('/');
