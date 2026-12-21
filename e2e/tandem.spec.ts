@@ -96,6 +96,22 @@ async function completeManualTrials(page: Page) {
   }
 }
 
+for (const width of [390, 1440]) {
+  test(`direct #workspace entry scrolls to the workspace at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/#workspace');
+    const workspace = page.locator('#workspace');
+    await expect
+      .poll(() =>
+        workspace.evaluate((el) => Math.abs(el.getBoundingClientRect().top)),
+      )
+      .toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  });
+}
+
 test('manual workflow plays audio, compares, approves, saves, exports, and starts over', async ({
   page,
 }, info) => {

@@ -199,6 +199,12 @@ export function TandemApp() {
     };
   }, []);
 
+  useEffect(() => {
+    if (mounted && window.location.hash === '#workspace') {
+      document.getElementById('workspace')?.scrollIntoView();
+    }
+  }, [mounted]);
+
   const activeA = useMemo(
     () => profileForSide(store.activeTrial, 'A'),
     [store.activeTrial],
