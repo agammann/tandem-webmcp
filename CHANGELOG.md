@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5
+
+- Restore direct navigation to #workspace after the listening controls load and explain how to start a second guided comparison.
+- Guide listeners through demo playback and voting, explain how a no-preference vote affects the suggestion and let listeners restart audio without losing feedback.
+- Treat saved trials with identical EQ candidates as damaged and preserve the original session for recovery.
+
 ## 1.0.4
 
 - Start a guided comparison with Play A or Play B and honor the selected side. Explain how to reload a saved demo while keeping playback paused.

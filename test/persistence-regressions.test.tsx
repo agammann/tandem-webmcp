@@ -179,7 +179,7 @@ it('labels a trusted manual proposal without implying an agent handled the sessi
   expect(screen.queryByText('Agent staged')).toBeNull();
 });
 
-it.each(['mapping', 'profile', 'feedback', 'timeline', 'proposal'])(
+it.each(['mapping', 'profile', 'identical candidates', 'feedback', 'timeline', 'proposal'])(
   'rejects damaged nested %s data',
   async (field) => {
     useTandemStore.getState().markAudioReady('tandem demo loop');
@@ -191,6 +191,8 @@ it.each(['mapping', 'profile', 'feedback', 'timeline', 'proposal'])(
       data.state.completedTrials[0].mapping = { A: 'one', B: 'one' };
     if (field === 'profile')
       data.state.completedTrials[0].candidateOne.air = 30;
+    if (field === 'identical candidates')
+      data.state.completedTrials[0].candidateTwo = data.state.completedTrials[0].candidateOne;
     if (field === 'feedback')
       data.state.completedTrials[0].feedback.tags = [null];
     if (field === 'timeline') data.state.timeline[0].actor = null;

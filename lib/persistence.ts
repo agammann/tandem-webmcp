@@ -17,7 +17,9 @@ const trialSchema = z.object({
     .refine(({ A, B }) => A !== B),
   agentRationale: z.string(),
   createdAt: timestamp,
-});
+}).refine(({ candidateOne, candidateTwo }) =>
+  EQ_BANDS.some(({ key }) => candidateOne[key] !== candidateTwo[key]),
+);
 const feedbackSchema = z.object({
   choice: z.enum(['A', 'B', 'no_preference']),
   tags: z.array(
@@ -55,7 +57,7 @@ const sessionSchema = z
     audioSourceLabel: z.enum(['none', 'tandem demo loop', 'local audio']),
     audioFingerprint: z.string().optional(),
     activeTrial: trialSchema.nullable(),
-    completedTrials: z.array(trialSchema.extend({ feedback: feedbackSchema })),
+    completedTrials: z.array(trialSchema.safeExtend({ feedback: feedbackSchema })),
     stagedFinalProfile: z
       .object({
         profile: eqProfileSchema,
