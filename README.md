@@ -1,6 +1,6 @@
 # tandem
 
-Compare EQ settings, hear the difference, and keep the sound you prefer.
+[**Which sounds clearer, A or B?**](https://tandem-listening-lab.alx21.chatgpt.site/#workspace) Choose **Load demo audio**, set a comfortable volume, then switch between **Play A** and **Play B**. Record your preference to reveal which EQ settings you heard.
 
 **[Open tandem](https://tandem-listening-lab.alx21.chatgpt.site)** · [WebMCP guide](WEBMCP.md) · [Report a problem](https://github.com/agammann/tandem-webmcp/issues)
 
