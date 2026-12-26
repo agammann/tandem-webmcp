@@ -100,7 +100,9 @@ pnpm exec playwright install chrome
 pnpm test:webmcp
 ```
 
-Vitest covers EQ limits, shared headroom, revisions, idempotency, session recovery, feedback mapping, registration failure and late registration completion. The seven ordinary Playwright checks use real browser audio nodes. They cover approval/export, reload recovery, local-file errors and identity, mobile layout, restoration after rejecting a proposal, and measured output differences from a decoded 350 Hz clip.
+Vitest covers EQ limits, shared headroom, revisions, idempotency, session recovery, feedback mapping, registration failure and late registration completion.
+
+The [ordinary Playwright suite](e2e/tandem.spec.ts) checks the first visit on desktop and mobile, keyboard playback, the requirement to play both sides before recording feedback, and the **No preference** explanation. It also covers approval and export, reload recovery, local-file errors and identity, rejection of a proposal, and measured output differences from a decoded 350 Hz clip. Run `pnpm test:e2e --list` to see the current cases without starting a browser.
 
 The five native checks use actual browser discovery and execution for all four tools, input and revision refusal, explicit approval controls, saved-session recovery, and page lifecycle restoration. Tools withdraw on `pagehide` and reconnect after a cached `pageshow`. Automated votes are scripted test input, not listening evaluations; the app cannot establish that someone heard or preferred a sound.
 
