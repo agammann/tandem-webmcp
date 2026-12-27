@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+
+- Document how to list and run the current browser tests.
+
 ## 1.0.5
 
 - Restore direct navigation to #workspace after the listening controls load and explain how to start a second guided comparison.
